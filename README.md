@@ -1,35 +1,54 @@
-# ft_printf: A Custom `printf` Implementation
+# ft_printf
 
-## Overview
+A custom formatted-output library written in C for the 1337 / 42 Network curriculum. It uses variadic arguments and individual format handlers to produce output and report its length.
 
-The **`ft_printf`** project is a recreation of the standard C library's `printf` function. The goal is to implement similar functionality, allowing formatted output while also demonstrating a deep understanding of low-level string handling, memory management, and variadic arguments in C.
+## Supported conversions
 
-This project is part of the **42 Network** curriculum and is aimed at building a strong foundation in C programming.
+| Conversion | Output |
+| --- | --- |
+| `%c` | Character |
+| `%s` | String |
+| `%p` | Pointer address |
+| `%d`, `%i` | Signed decimal |
+| `%u` | Unsigned decimal |
+| `%x`, `%X` | Lowercase / uppercase hexadecimal |
+| `%%` | Literal percent sign |
 
----
+This is a subset of standard printf; flags, field width and precision are not implemented.
 
-## Introduction
+## Build
 
-In C, the `printf` function is widely used for formatted output, such as printing variables and literals in different formats. However, its implementation is not trivial. Through this project, we are tasked with replicating `printf` by manually handling format specifiers, flags, field width, precision, and return values. This project enhances our understanding of how functions can accept a variable number of arguments and how format strings are parsed.
+```sh
+git clone https://github.com/aelasefa/ft_printf.git
+cd ft_printf
+make
+```
 
----
+The Makefile builds the bundled Libft helpers and links them with the format handlers into `libftprintf.a`.
 
-## Supported Format Specifiers
-
-`ft_printf` supports a variety of format specifiers, just like the original `printf`:
-
-- **%c**: Prints a single character.
-- **%s**: Prints a string of characters.
-- **%p**: Prints a pointer address.
-- **%d / %i**: Prints a decimal (base 10) number.
-- **%u**: Prints an unsigned decimal (base 10) number.
-- **%x / %X**: Prints a number in hexadecimal (base 16), with `%x` for lowercase and `%X` for uppercase.
-- **%%**: Prints a literal percentage symbol.
-
-Example:
+Save as `example.c`:
 
 ```c
-ft_printf("Character: %c\n", 'A');        // Output: Character: A
-ft_printf("String: %s\n", "Hello World"); // Output: String: Hello World
-ft_printf("Pointer: %p\n", &var);         // Output: Pointer: 0x7fffae4
-ft_printf("Number: %d\n", 42);            // Output: Number: 42
+#include "ft_printf.h"
+
+int main(void)
+{
+    ft_printf("Number: %d, Hex: %x, String: %s\n", 42, 42, "hello");
+    return (0);
+}
+```
+
+```sh
+cc -Wall -Wextra -Werror example.c libftprintf.a -o example
+./example
+```
+
+Intended output: `Number: 42, Hex: 2a, String: hello`. On Apple Silicon, the multi-conversion smoke test currently fails due to the way the variadic argument list is forwarded; the build itself succeeds. This portability issue is not fixed here.
+
+## Code layout
+
+- `ft_printf.c`: variadic entry point and format dispatch.
+- `print_*.c`: format-specific output.
+- `libft/`: bundled helper library.
+
+Use `make clean`, `make fclean` or `make re` for build cleanup and rebuilding.
